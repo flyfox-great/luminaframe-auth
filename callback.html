@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>LuminaFrame · Returning to TV</title>
+  <style>
+    :root { color-scheme: dark; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      box-sizing: border-box;
+      background: #0B0D12;
+      color: #F5F7FA;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .card {
+      width: 100%;
+      max-width: 420px;
+      background: #141923;
+      border: 1px solid #2A3242;
+      border-radius: 20px;
+      padding: 28px 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      text-align: center;
+    }
+    .brand {
+      font-size: 13px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #F5B971;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    h1 {
+      margin: 0 0 10px;
+      font-size: 20px;
+      line-height: 1.35;
+    }
+    p {
+      margin: 0 0 18px;
+      font-size: 14px;
+      color: #A2ADC0;
+      line-height: 1.6;
+    }
+    .btn {
+      display: inline-block;
+      width: 100%;
+      box-sizing: border-box;
+      padding: 14px 18px;
+      border-radius: 14px;
+      background: #F5B971;
+      color: #0B0D12;
+      font-size: 15px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .err {
+      color: #F87171;
+      background: rgba(248, 113, 113, 0.1);
+      border: 1px solid rgba(248, 113, 113, 0.3);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 13px;
+      word-break: break-word;
+    }
+    .meta {
+      margin-top: 16px;
+      font-size: 12px;
+      color: #6B778C;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="brand">LuminaFrame 光影畫框</div>
+    <h1 id="title">正在返回電視完成配對…</h1>
+    <p id="desc">授權代碼僅在您的手機與家中 Wi-Fi 電視之間直接傳遞，不會經過任何外部伺服器。</p>
+    <div id="action"></div>
+    <div class="meta" id="meta">Zero-server LAN handoff</div>
+  </div>
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var code = params.get("code") || "";
+      var error = params.get("error") || "";
+      var state = params.get("state") || "";
+      var titleEl = document.getElementById("title");
+      var descEl = document.getElementById("desc");
+      var actionEl = document.getElementById("action");
+      var metaEl = document.getElementById("meta");
+
+      // State format: "<lanHost>:<port>|<nonce>"
+      var sepIdx = state.indexOf("|");
+      var tvHost = sepIdx > 0 ? state.slice(0, sepIdx) : "";
+
+      // Strictly allow only private RFC-1918 IPv4 or loopback with port to prevent open-redirect abuse
+      var allowedHostRegex = /^(192\.168\.\d{1,3}\.\d{1,3}|10\.\d{1,3}\.\d{1,3}\.\d{1,3}|172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}|127\.0\.0\.1|localhost):\d{2,5}$/;
+
+      if (!allowedHostRegex.test(tvHost)) {
+        titleEl.textContent = "無法識別電視區網位址";
+        descEl.textContent = "請回到電視重新掃描 LuminaFrame QR Code。";
+        actionEl.innerHTML = '<div class="err">Invalid or missing TV LAN host in OAuth state.</div>';
+        return;
+      }
+
+      var target = "http://" + tvHost + "/oauth/google/callback?state=" + encodeURIComponent(state);
+      if (error) {
+        target += "&error=" + encodeURIComponent(error);
+      } else if (code) {
+        target += "&code=" + encodeURIComponent(code);
+      } else {
+        titleEl.textContent = "未收到 Google 授權代碼";
+        descEl.textContent = "請回到電視重新掃描 QR Code。";
+        actionEl.innerHTML = '<div class="err">Missing authorization code from Google OAuth.</div>';
+        return;
+      }
+
+      metaEl.textContent = "TV LAN: http://" + tvHost;
+      var btn = document.createElement("a");
+      btn.className = "btn";
+      btn.href = target;
+      btn.textContent = "點此返回電視選擇相簿";
+      actionEl.appendChild(btn);
+
+      // Automatically hand off to TV over home Wi-Fi
+      window.location.replace(target);
+    })();
+  </script>
+</body>
+</html>
