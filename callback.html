@@ -78,13 +78,14 @@
 <body>
   <div class="card">
     <div class="brand">LuminaFrame 光影畫框</div>
-    <h1 id="title">正在返回電視完成配對…</h1>
-    <p id="desc">授權代碼僅在您的手機與家中 Wi-Fi 電視之間直接傳遞，不會經過任何外部伺服器。</p>
+    <h1 id="title">正在開啟 Google 相簿挑選器…</h1>
+    <p id="desc">授權完成後將自動開啟 Google 相簿，挑選想在電視上播放的相片與短影片。</p>
     <div id="action"></div>
-    <div class="meta" id="meta">Zero-server LAN handoff</div>
+    <div class="meta" id="meta">LuminaFrame Secure OAuth Handoff</div>
   </div>
   <script>
     (function () {
+      var CLOUD_BRIDGE_ORIGIN = "https://luminaframe-oauth-bridge.flyfox079.workers.dev";
       var params = new URLSearchParams(window.location.search);
       var code = params.get("code") || "";
       var error = params.get("error") || "";
@@ -94,30 +95,54 @@
       var actionEl = document.getElementById("action");
       var metaEl = document.getElementById("meta");
 
-      // State format: "<lanHost>:<port>|<nonce>"
+      if (!code && !error) {
+        titleEl.textContent = "未收到 Google 授權代碼";
+        descEl.textContent = "請回到電視重新掃描 QR Code。";
+        actionEl.innerHTML = '<div class="err">Missing authorization code from Google OAuth.</div>';
+        return;
+      }
+
+      // Mode 1: Cross-network 4G/5G/Wi-Fi Cloud Bridge pairing ("cf|<sessionId>")
+      if (state.indexOf("cf|") === 0) {
+        var sessionId = state.slice(3);
+        if (!/^[a-zA-Z0-9_-]{8,64}$/.test(sessionId)) {
+          titleEl.textContent = "配對工作階段無效";
+          actionEl.innerHTML = '<div class="err">Invalid pairing session ID.</div>';
+          return;
+        }
+        var cloudTarget = CLOUD_BRIDGE_ORIGIN + "/oauth/google/callback?state=" + encodeURIComponent(state);
+        if (error) {
+          cloudTarget += "&error=" + encodeURIComponent(error);
+        } else {
+          cloudTarget += "&code=" + encodeURIComponent(code);
+        }
+        metaEl.textContent = "4G / 5G & Wi-Fi Cloud Pairing";
+        var cBtn = document.createElement("a");
+        cBtn.className = "btn";
+        cBtn.href = cloudTarget;
+        cBtn.textContent = "繼續前往 Google 相簿挑選器";
+        actionEl.appendChild(cBtn);
+        window.location.replace(cloudTarget);
+        return;
+      }
+
+      // Mode 2: Direct LAN fallback ("<lanHost>:<port>|<nonce>")
       var sepIdx = state.indexOf("|");
       var tvHost = sepIdx > 0 ? state.slice(0, sepIdx) : "";
-
-      // Strictly allow only private RFC-1918 IPv4 or loopback with port to prevent open-redirect abuse
       var allowedHostRegex = /^(192\.168\.\d{1,3}\.\d{1,3}|10\.\d{1,3}\.\d{1,3}\.\d{1,3}|172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}|127\.0\.0\.1|localhost):\d{2,5}$/;
 
       if (!allowedHostRegex.test(tvHost)) {
-        titleEl.textContent = "無法識別電視區網位址";
+        titleEl.textContent = "無法識別配對目標";
         descEl.textContent = "請回到電視重新掃描 LuminaFrame QR Code。";
-        actionEl.innerHTML = '<div class="err">Invalid or missing TV LAN host in OAuth state.</div>';
+        actionEl.innerHTML = '<div class="err">Invalid or missing pairing target in OAuth state.</div>';
         return;
       }
 
       var target = "http://" + tvHost + "/oauth/google/callback?state=" + encodeURIComponent(state);
       if (error) {
         target += "&error=" + encodeURIComponent(error);
-      } else if (code) {
-        target += "&code=" + encodeURIComponent(code);
       } else {
-        titleEl.textContent = "未收到 Google 授權代碼";
-        descEl.textContent = "請回到電視重新掃描 QR Code。";
-        actionEl.innerHTML = '<div class="err">Missing authorization code from Google OAuth.</div>';
-        return;
+        target += "&code=" + encodeURIComponent(code);
       }
 
       metaEl.textContent = "TV LAN: http://" + tvHost;
@@ -126,8 +151,6 @@
       btn.href = target;
       btn.textContent = "點此返回電視選擇相簿";
       actionEl.appendChild(btn);
-
-      // Automatically hand off to TV over home Wi-Fi
       window.location.replace(target);
     })();
   </script>
