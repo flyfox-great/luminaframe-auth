@@ -1,20 +1,183 @@
 <!doctype html>
-<html lang="zh-Hant">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>LuminaFrame 光影畫框 · LAN OAuth Bridge</title>
+  <title>LuminaFrame 光影畫框 · Living Gallery Digital Photo Frame</title>
+  <meta name="description" content="LuminaFrame transforms your Android TV, Google TV, and tablets into a museum-grade living photo gallery powered by Google Photos Picker API and WebDAV." />
+  <link rel="icon" type="image/png" href="./logo.png" />
   <style>
-    body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px; background:#0B0D12; color:#F5F7FA; font-family:-apple-system,BlinkMacSystemFont,sans-serif; }
-    .card { max-width:440px; background:#141923; border:1px solid #2A3242; border-radius:20px; padding:28px; text-align:center; }
-    h1 { color:#F5B971; font-size:20px; margin:0 0 10px; }
-    p { color:#A2ADC0; font-size:14px; line-height:1.6; margin:0; }
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at 20% 0%, #1a1f2c 0%, #0b0d12 55%);
+      color: #f5f7fa;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+      line-height: 1.65;
+    }
+    a { color: #f5b971; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 960px; margin: 0 auto; padding: 28px 22px 64px; }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid #222938;
+    }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .brand img {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      border: 1px solid rgba(245, 185, 113, 0.4);
+    }
+    .brand-title { font-size: 20px; font-weight: 800; color: #f7f4ee; letter-spacing: 0.02em; }
+    .brand-sub { font-size: 12px; color: #f5b971; letter-spacing: 0.1em; text-transform: uppercase; }
+    nav { display: flex; gap: 20px; font-size: 14px; font-weight: 600; }
+    .hero {
+      padding: 48px 0 36px;
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 32px;
+      align-items: center;
+    }
+    @media (max-width: 760px) { .hero { grid-template-columns: 1fr; } }
+    .pill {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(245, 185, 113, 0.14);
+      color: #f5b971;
+      border: 1px solid rgba(245, 185, 113, 0.4);
+      margin-bottom: 14px;
+    }
+    h1 { margin: 0 0 14px; font-size: 36px; line-height: 1.2; color: #ffffff; }
+    .lead { color: #a8b3c7; font-size: 16px; margin: 0 0 24px; }
+    .hero-card {
+      background: #131823;
+      border: 1px solid #273042;
+      border-radius: 22px;
+      padding: 28px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+    .hero-card img {
+      width: 144px;
+      height: 144px;
+      border-radius: 28px;
+      margin-bottom: 16px;
+      box-shadow: 0 12px 32px rgba(245, 185, 113, 0.18);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+      margin-top: 24px;
+    }
+    .card {
+      background: #131823;
+      border: 1px solid #242c3c;
+      border-radius: 18px;
+      padding: 22px;
+    }
+    .card h3 { margin: 0 0 8px; color: #f5b971; font-size: 17px; }
+    .card p { margin: 0; color: #a8b3c7; font-size: 14px; }
+    .privacy-box {
+      margin-top: 32px;
+      background: rgba(74, 222, 128, 0.07);
+      border: 1px solid rgba(74, 222, 128, 0.28);
+      border-radius: 18px;
+      padding: 22px 24px;
+    }
+    .privacy-box h2 { margin: 0 0 8px; font-size: 18px; color: #4ade80; }
+    .privacy-box p { margin: 0; color: #cbd5e1; font-size: 14px; }
+    footer {
+      margin-top: 48px;
+      padding-top: 24px;
+      border-top: 1px solid #222938;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 13px;
+      color: #8290a8;
+    }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h1>LuminaFrame 光影畫框</h1>
-    <p>此靜態頁面用於協助電視 QR Code 完成 Google OAuth 驗證並安全返回家中區網裝置。所有授權代碼均在瀏覽器端處理，不會儲存或傳送至任何外部伺服器。</p>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <img src="./logo.png" alt="LuminaFrame Logo" />
+        <div>
+          <div class="brand-title">LuminaFrame 光影畫框</div>
+          <div class="brand-sub">Living Gallery Frame</div>
+        </div>
+      </div>
+      <nav>
+        <a href="./index.html">Home 首頁</a>
+        <a href="./privacy.html">Privacy Policy 隱私權政策</a>
+        <a href="./terms.html">Terms of Service 服務條款</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div>
+        <span class="pill">Android TV · Google TV · Android Tablets</span>
+        <h1>Turn Your Living Room Screen Into a Living Photo Gallery</h1>
+        <p class="lead">
+          LuminaFrame（光影畫框）connects securely to your Google Photos via the official Google Photos Picker API and optional Pro WebDAV sources — displaying your personal memories in a flowing 4-column waterfall wall with zero remote typing and zero ads.
+        </p>
+      </div>
+      <div class="hero-card">
+        <img src="./logo.png" alt="LuminaFrame App Icon" />
+        <div style="font-weight:700;font-size:18px;margin-bottom:6px;">Zero-Typing QR Pairing</div>
+        <div style="font-size:13px;color:#9aa7bd;">
+          Scan with your phone on home Wi-Fi, choose the exact albums or photos you want in Google Photos Picker, and enjoy a fresh randomized slideshow every launch.
+        </div>
+      </div>
+    </section>
+
+    <section class="grid">
+      <div class="card">
+        <h3>Official Google Photos Picker API</h3>
+        <p>Uses read-only <code>photospicker.mediaitems.readonly</code> access. LuminaFrame can only view the specific photos and short videos you explicitly pick — never your unselected private library.</p>
+      </div>
+      <div class="card">
+        <h3>4-Column Waterfall &amp; 5 Gallery Modes</h3>
+        <p>Uncropped flowing waterfall masonry, Classic Ken Burns, Gallery Matte Frame, Editorial Bento Grid, and Floating Polaroids — engineered for 50,000+ family photo libraries.</p>
+      </div>
+      <div class="card">
+        <h3>Remote-First Opt-Out Curation</h3>
+        <p>All selected albums play by default with a fresh random shuffle on every launch. Exclude any unwanted photo with a single remote click and instant Undo.</p>
+      </div>
+      <div class="card">
+        <h3>Pro WebDAV &amp; OLED Burn-In Guard</h3>
+        <p>LuminaFrame Pro unlocks standard RFC 4918 WebDAV (PikPak WebDAV / NAS), muted looping short videos, 7-day anti-repeat cooldown, OLED pixel-shift, and night auto-dimming.</p>
+      </div>
+    </section>
+
+    <section class="privacy-box">
+      <h2>Privacy-First Architecture · 隱私優先設計</h2>
+      <p>
+        LuminaFrame never uploads, copies, or stores your photos on any developer server. OAuth tokens and optional WebDAV credentials are encrypted locally on your TV or tablet using hardware-backed Android Keystore (AES-256-GCM). We show zero ads and never sell user data.
+        Read our full <a href="./privacy.html">Privacy Policy（隱私權政策）</a> and <a href="./terms.html">Terms of Service（服務條款）</a>.
+      </p>
+    </section>
+
+    <footer>
+      <div>© 2026 LuminaFrame. Contact: <a href="mailto:flyfox079@gmail.com">flyfox079@gmail.com</a></div>
+      <div style="display:flex;gap:18px;">
+        <a href="./privacy.html">Privacy Policy</a>
+        <a href="./terms.html">Terms of Service</a>
+      </div>
+    </footer>
   </div>
 </body>
 </html>
